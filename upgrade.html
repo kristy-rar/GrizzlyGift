@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Апгрейд - Улучши подарки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 10px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), inset 0 0 30px rgba(255, 215, 0, 0.1);
+            border: 1px solid #333;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            color: #888;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 10px;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: #ffd700;
+        }
+
+        .balance {
+            background: #1a1a1a;
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 18px;
+            border: 1px solid #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .balance span:first-child {
+            color: #ffd700;
+            font-size: 22px;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        /* Инвентарь */
+        .inventory-section {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #333;
+        }
+
+        .section-title {
+            color: #ffd700;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+
+        .inventory-item {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 10px 5px;
+            text-align: center;
+            border: 2px solid #444;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .inventory-item:hover {
+            transform: translateY(-2px);
+            border-color: #ffd700;
+        }
+
+        .inventory-item.selected {
+            border-color: #ffd700;
+            background: #3a3a3a;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .inventory-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            background: #1a1a1a;
+            padding: 3px;
+        }
+
+        .item-name {
+            font-size: 10px;
+            color: #fff;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-price {
+            font-size: 10px;
+            color: #ffd700;
+            font-weight: 600;
+        }
+
+        .item-checkbox {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 18px;
+            height: 18px;
+            background: #333;
+            border-radius: 50%;
+            border: 2px solid #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #fff;
+        }
+
+        .inventory-item.selected .item-checkbox {
+            background: #ffd700;
+            border-color: #fff;
+            color: #000;
+            content: "✓";
+        }
+
+        /* Выбор целевого подарка */
+        .target-section {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #333;
+        }
+
+        .target-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+
+        .target-item {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 8px 3px;
+            text-align: center;
+            border: 2px solid #444;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .target-item:hover {
+            transform: translateY(-2px);
+            border-color: #ffd700;
+        }
+
+        .target-item.selected {
+            border-color: #ffd700;
+            background: #3a3a3a;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .target-item img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            border-radius: 6px;
+            margin-bottom: 3px;
+        }
+
+        .target-name {
+            font-size: 8px;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .target-price {
+            font-size: 8px;
+            color: #ffd700;
+        }
+
+        /* Панель апгрейда */
+        .upgrade-panel {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #ffd700;
+            box-shadow: inset 0 0 30px rgba(255, 215, 0, 0.1);
+        }
+
+        .selected-items {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            min-height: 60px;
+        }
+
+        .selected-slot {
+            width: 55px;
+            height: 55px;
+            background: #2a2a2a;
+            border-radius: 12px;
+            border: 2px dashed #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #666;
+            text-align: center;
+            padding: 3px;
+            position: relative;
+        }
+
+        .selected-slot.filled {
+            border: 2px solid #ffd700;
+            background: #3a3a3a;
+        }
+
+        .selected-slot img {
+            width: 35px;
+            height: 35px;
+            object-fit: contain;
+        }
+
+        .selected-slot .remove-btn {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 16px;
+            height: 16px;
+            background: #ff4444;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            cursor: pointer;
+            border: 1px solid #fff;
+        }
+
+        .upgrade-info {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 10px 0;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 11px;
+        }
+
+        .stat-value {
+            color: #ffd700;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* Анимированная шкала шанса */
+        .chance-container {
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .chance-bar-bg {
+            width: 100%;
+            height: 30px;
+            background: #2a2a2a;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #444;
+            position: relative;
+        }
+
+        .chance-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ffaa00, #ffd700);
+            background-size: 200% 100%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #000;
+            position: relative;
+            z-index: 2;
+        }
+
+        .chance-fill.animating {
+            animation: shimmer 1s infinite linear;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .chance-pointer {
+            position: absolute;
+            top: -5px;
+            width: 4px;
+            height: 40px;
+            background: #fff;
+            border: 2px solid #ffd700;
+            border-radius: 2px;
+            box-shadow: 0 0 15px #ffd700;
+            z-index: 10;
+            transition: left 0.05s linear;
+            pointer-events: none;
+        }
+
+        .chance-pointer.animating {
+            filter: drop-shadow(0 0 10px #ffd700);
+        }
+
+        .chance-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 10px;
+            color: #888;
+        }
+
+        .warning {
+            color: #ff4444;
+            font-size: 11px;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        /* Кнопки */
+        .action-btn {
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 30px;
+            font-size: 16px;
+            margin: 3px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            letter-spacing: 1px;
+        }
+
+        .action-btn.upgrade {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            border: none;
+            color: #000;
+            font-size: 18px;
+            text-transform: uppercase;
+        }
+
+        .action-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .button-group .action-btn {
+            margin: 0;
+        }
+
+        .clear-btn {
+            background: #444;
+            border-color: #666;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            text-align: center;
+            animation: popIn 0.5s ease;
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 25px;
+            border-radius: 30px;
+            border: 3px solid #ffd700;
+            width: 90%;
+            max-width: 320px;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+        }
+
+        .modal-icon {
+            font-size: 70px;
+            margin-bottom: 15px;
+            animation: bounce 1s infinite;
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .modal-text {
+            color: #aaa;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .modal-gift {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 12px;
+            margin: 12px 0;
+            border: 1px solid #ffd700;
+        }
+
+        .modal-gift img {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+
+        .modal-gift-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .modal-gift-price {
+            color: #ffd700;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-btn {
+            background: #ffd700;
+            border: none;
+            color: #000;
+            font-weight: 700;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .modal-btn:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .history {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .history-item {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+        }
+
+        .history-item.success {
+            border-color: #ffd700;
+            color: #ffd700;
+        }
+
+        .history-item.fail {
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="back-btn" onclick="goBack()">← НАЗАД</div>
+            <div class="balance">
+                <span>⭐️</span>
+                <span id="balance">5000</span>
+            </div>
+        </div>
+
+        <div class="title">⚡ АПГРЕЙД ⚡</div>
+        <div class="subtitle">Обменяй подарки на один лучший</div>
+
+        <!-- Инвентарь -->
+        <div class="inventory-section">
+            <div class="section-title">
+                <span>📦 ТВОИ ПОДАРКИ</span>
+                <span style="color: #888; font-size: 11px;" id="inventoryCount">0/5 выбрано</span>
+            </div>
+            <div class="inventory-grid" id="inventoryGrid"></div>
+        </div>
+
+        <!-- Выбор целевого подарка -->
+        <div class="target-section">
+            <div class="section-title">🎯 ЦЕЛЕВОЙ ПОДАРОК</div>
+            <div class="target-grid" id="targetGrid"></div>
+        </div>
+
+        <!-- Панель апгрейда -->
+        <div class="upgrade-panel">
+            <div class="section-title">⚡ ВЫБРАНО ДЛЯ АПГРЕЙДА</div>
+            
+            <div class="selected-items" id="selectedItems">
+                <div class="selected-slot" id="slot0" onclick="removeFromSelection(0)">+</div>
+                <div class="selected-slot" id="slot1" onclick="removeFromSelection(1)">+</div>
+                <div class="selected-slot" id="slot2" onclick="removeFromSelection(2)">+</div>
+                <div class="selected-slot" id="slot3" onclick="removeFromSelection(3)">+</div>
+                <div class="selected-slot" id="slot4" onclick="removeFromSelection(4)">+</div>
+            </div>
+
+            <div class="upgrade-info">
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-label">Стоимость</div>
+                        <div class="stat-value" id="totalValue">0 ⭐️</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Цель</div>
+                        <div class="stat-value" id="targetPrice">0 ⭐️</div>
+                    </div>
+                </div>
+
+                <!-- Анимированная шкала шанса -->
+                <div class="chance-container" id="chanceContainer">
+                    <div class="chance-bar-bg">
+                        <div class="chance-fill" id="chanceBar" style="width: 0%">0%</div>
+                    </div>
+                    <div class="chance-pointer" id="chancePointer" style="left: 0%"></div>
+                    <div class="chance-labels">
+                        <span>0%</span>
+                        <span>25%</span>
+                        <span>50%</span>
+                        <span>75%</span>
+                        <span>100%</span>
+                    </div>
+                </div>
+
+                <div class="warning" id="warning"></div>
+            </div>
+
+            <div class="button-group">
+                <button class="action-btn upgrade" id="upgradeBtn" onclick="startUpgrade()" disabled>⚡ АПГРЕЙДНУТЬ</button>
+                <button class="action-btn clear-btn" onclick="clearSelection()">✕ Очистить</button>
+            </div>
+        </div>
+
+        <!-- История апгрейдов -->
+        <div class="history" id="history"></div>
+    </div>
+
+    <!-- Модальное окно результата -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modalIcon">✨</div>
+            <div class="modal-title" id="modalTitle">УСПЕХ!</div>
+            <div class="modal-text" id="modalText">Вы получили новый подарок</div>
+            <div class="modal-gift" id="modalGift">
+                <img id="modalGiftImage" src="" alt="Gift">
+                <div class="modal-gift-name" id="modalGiftName"></div>
+                <div class="modal-gift-price" id="modalGiftPrice"></div>
+            </div>
+            <button class="modal-btn" onclick="closeModal()">ПРОДОЛЖИТЬ</button>
+        </div>
+    </div>
+
+    <script>
+        // База данных подарков
+        const gifts = [
+            { id: 1, name: "Magic Scroll", image: "https://avatars.mds.yandex.net/i?id=f4b6673343c58cbf6297fb18b3166444_l-5448264-images-thumbs&n=13", price: 400, rarity: "common" },
+            { id: 2, name: "Ancient Coin", image: "https://i.getgems.io/L5FwXJEFDGEq6m7qm6h6h3bdUI6mGZjgJPh4K6-LpCU/rs:fill:500:500:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUFvSnc3QnBPY0JEM3k5dm9NdUVRLXFoUzNLNGd0TS02RWVQTHhrems4aVNpZlgvNDM3NDgyYzNhOThiNmE1OQ", price: 350, rarity: "common" },
+            { id: 3, name: "Dragon Claw", image: "https://avatars.mds.yandex.net/i?id=2f1fb43febf8714789687842fff9e7bd_l-7743892-images-thumbs&n=13", price: 3000, rarity: "rare" },
+            { id: 4, name: "Crystal Sword", image: "https://i.getgems.io/1TLGsjUOxS9LAMG2FJtOSOrIaLh4h4xiNtFdRDZTKdM/rs:fill:500:500:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUURUcm8tb2dKYlM3by1PQkQ2YnQyTnlzUHQ3U25HbTV6ZnVSWEdCMW5FX3JiR2EvZjk4NjAyYTNhNTkzOGZkOQ", price: 4000, rarity: "rare" },
+            { id: 5, name: "Golden Shield", image: "https://i.getgems.io/3S0LZGn-Bo41GVjlk_j0XeGAQpMq4kfmPUDjg5RRkHM/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUFDY1FwUjJmbWRlRU5XZEUyWUdRV0hWeFNUeUE4WnE0X2s3cmtfSWF4Q1JYTmUvMGYwYzkzZWY1MmRlNjE4Mw", price: 3000, rarity: "rare" },
+            { id: 6, name: "Mythic Blade", image: "https://i.getgems.io/B3aKh_-8Pfux-rgUve8zpEvfyuD0iJn8ZFVVuJpwbmU/rs:fill:500:500:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUFUdVVHZHZyakx2VFdFNXBwVkZPVkNxVTJkbENMVW5LVHN1MG4xSlltOWxhMTAvZDk3MTgwNjlkY2ZiYjIwOQ", price: 15000, rarity: "legendary" },
+            { id: 7, name: "Dragon Heart", image: "https://i.getgems.io/PO7AyO8HrVYKYO2BjceAMU7OKy3dUPiMRCALKZ0uZAk/rs:fill:500:500:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUQ5aWtacTZ4UGdLanptZEJHMEcwUzgwUnZVSmpid2dIclBaWERLY193c0U4NHcvYjNkNDhlY2VjMjkyZDAxZQ", price: 600000, rarity: "legendary" },
+            { id: 8, name: "Astral Shard", image: "https://cryptorussia.ru/wp-content/uploads/2025/06/astral-shard-829841.png", price: 300000, rarity: "legendary" },
+            { id: 9, name: "Legion Commander", image: "https://i.getgems.io/jMnq1Dh3Y8ksQvAD7hJiSrIwZbkgv1E5IxykfHjGpXg/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUJHLWc2YWhrQVVHV3BlZldieC1EXzlzUThvV2J2eTZwdXVxNzhVMmM0TlVERlMvNDY5MmJmOWJkNWQwYjBhMg", price: 900000, rarity: "legendary" }
+        ];
+
+        // Инвентарь игрока (стартовый)
+        let inventory = [
+            { ...gifts[0] }, { ...gifts[1] }, { ...gifts[2] }, 
+            { ...gifts[3] }, { ...gifts[4] }
+        ];
+
+        let balance = 5000;
+        let selectedIndices = [];
+        let targetGift = null;
+        let upgradeHistory = [];
+        let animationInterval = null;
+
+        // Обновление баланса
+        function updateBalance() {
+            document.getElementById('balance').textContent = balance;
+        }
+
+        // Рендер инвентаря
+        function renderInventory() {
+            const grid = document.getElementById('inventoryGrid');
+            grid.innerHTML = '';
+
+            inventory.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = `inventory-item ${selectedIndices.includes(index) ? 'selected' : ''}`;
+                card.onclick = () => toggleSelectItem(index);
+                
+                card.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/50?text=NFT'">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">⭐️ ${item.price}</div>
+                    <div class="item-checkbox">${selectedIndices.includes(index) ? '✓' : ''}</div>
+                `;
+                
+                grid.appendChild(card);
+            });
+
+            document.getElementById('inventoryCount').textContent = `${selectedIndices.length}/5 выбрано`;
+        }
+
+        // Рендер целевых подарков
+        function renderTargetGifts() {
+            const grid = document.getElementById('targetGrid');
+            grid.innerHTML = '';
+
+            gifts.forEach((gift, index) => {
+                const card = document.createElement('div');
+                card.className = `target-item ${targetGift && targetGift.id === gift.id ? 'selected' : ''}`;
+                card.onclick = () => selectTargetGift(gift);
+                
+                card.innerHTML = `
+                    <img src="${gift.image}" alt="${gift.name}" onerror="this.src='https://via.placeholder.com/40?text=NFT'">
+                    <div class="target-name">${gift.name}</div>
+                    <div class="target-price">⭐️ ${gift.price}</div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Выбор целевого подарка
+        function selectTargetGift(gift) {
+            targetGift = gift;
+            renderTargetGifts();
+            document.getElementById('targetPrice').textContent = gift.price + ' ⭐️';
+            updateChance();
+        }
+
+        // Выбор/снятие предмета
+        function toggleSelectItem(index) {
+            if (selectedIndices.includes(index)) {
+                selectedIndices = selectedIndices.filter(i => i !== index);
+            } else {
+                if (selectedIndices.length < 5) {
+                    selectedIndices.push(index);
+                } else {
+                    alert('Можно выбрать не больше 5 предметов!');
+                }
+            }
+            
+            renderInventory();
+            updateSelectedSlots();
+            updateChance();
+        }
+
+        // Обновление слотов выбранных предметов
+        function updateSelectedSlots() {
+            for (let i = 0; i < 5; i++) {
+                const slot = document.getElementById(`slot${i}`);
+                
+                if (i < selectedIndices.length) {
+                    const item = inventory[selectedIndices[i]];
+                    slot.className = 'selected-slot filled';
+                    slot.innerHTML = `
+                        <img src="${item.image}" alt="${item.name}">
+                        <div class="remove-btn" onclick="removeFromSelection(${i})">✕</div>
+                    `;
+                } else {
+                    slot.className = 'selected-slot';
+                    slot.innerHTML = '+';
+                }
+            }
+        }
+
+        // Удаление из выбранных
+        function removeFromSelection(index) {
+            if (index < selectedIndices.length) {
+                selectedIndices.splice(index, 1);
+                renderInventory();
+                updateSelectedSlots();
+                updateChance();
+            }
+        }
+
+        // Очистка всего выбора
+        function clearSelection() {
+            selectedIndices = [];
+            renderInventory();
+            updateSelectedSlots();
+            updateChance();
+        }
+
+        // Расчет шанса
+        function calculateChance() {
+            if (selectedIndices.length < 2 || !targetGift) return 0;
+            
+            let totalValue = 0;
+            selectedIndices.forEach(i => totalValue += inventory[i].price);
+            
+            // Шанс зависит от соотношения стоимости цели и суммы подарков
+            let ratio = totalValue / targetGift.price;
+            let chance = Math.min(90, Math.floor(ratio * 50)); // Макс 90%
+            
+            return Math.max(5, chance); // Мин 5%
+        }
+
+        // Обновление информации и шкалы
+        function updateChance() {
+            if (selectedIndices.length < 2 || !targetGift) {
+                document.getElementById('totalValue').textContent = '0 ⭐️';
+                document.getElementById('chanceBar').style.width = '0%';
+                document.getElementById('chanceBar').textContent = '0%';
+                document.getElementById('upgradeBtn').disabled = true;
+                document.getElementById('warning').textContent = 'Выберите 2+ подарка и цель';
+                return;
+            }
+
+            let totalValue = 0;
+            selectedIndices.forEach(i => totalValue += inventory[i].price);
+            document.getElementById('totalValue').textContent = totalValue + ' ⭐️';
+
+            let chance = calculateChance();
+            
+            document.getElementById('chanceBar').style.width = chance + '%';
+            document.getElementById('chanceBar').textContent = chance + '%';
+            document.getElementById('upgradeBtn').disabled = false;
+            document.getElementById('warning').textContent = '';
+        }
+
+        // Запуск апгрейда с анимацией
+        function startUpgrade() {
+            if (selectedIndices.length < 2 || !targetGift) return;
+            
+            // Блокируем кнопки
+            document.getElementById('upgradeBtn').disabled = true;
+            
+            // Добавляем анимацию
+            document.getElementById('chanceBar').classList.add('animating');
+            
+            // Запускаем анимацию бегунка
+            const chance = calculateChance();
+            const pointer = document.getElementById('chancePointer');
+            let position = 0;
+            let direction = 1;
+            
+            animationInterval = setInterval(() => {
+                position += direction * 2;
+                if (position >= 100 || position <= 0) {
+                    direction *= -1;
+                }
+                pointer.style.left = position + '%';
+                pointer.classList.add('animating');
+            }, 20);
+            
+            playSound('upgrade');
+            
+            // Останавливаем анимацию через 2 секунды и показываем результат
+            setTimeout(() => {
+                clearInterval(animationInterval);
+                pointer.classList.remove('animating');
+                document.getElementById('chanceBar').classList.remove('animating');
+                
+                // Проверяем результат
+                let random = Math.random() * 100;
+                let success = random <= chance;
+                
+                if (success) {
+                    performUpgrade(true);
+                } else {
+                    performUpgrade(false);
+                }
+            }, 2000);
+        }
+
+        // Выполнение апгрейда
+        function performUpgrade(success) {
+            let totalValue = 0;
+            selectedIndices.forEach(i => totalValue += inventory[i].price);
+            
+            if (success) {
+                // УСПЕХ - получаем целевой подарок
+                let newGift = { ...targetGift };
+                
+                // Удаляем использованные подарки
+                selectedIndices.sort((a, b) => b - a).forEach(i => inventory.splice(i, 1));
+                
+                // Добавляем новый
+                inventory.push(newGift);
+                
+                upgradeHistory.unshift('success');
+                playSound('win');
+                showModal('success', newGift);
+            } else {
+                // НЕУДАЧА - все сгорело
+                selectedIndices.sort((a, b) => b - a).forEach(i => inventory.splice(i, 1));
+                
+                upgradeHistory.unshift('fail');
+                playSound('lose');
+                showModal('fail');
+            }
+
+            // Ограничиваем историю
+            if (upgradeHistory.length > 5) upgradeHistory.pop();
+            
+            // Сбрасываем выбор
+            selectedIndices = [];
+            targetGift = null;
+            renderInventory();
+            renderTargetGifts();
+            updateSelectedSlots();
+            updateChance();
+            updateHistory();
+            updateBalance();
+            
+            document.getElementById('targetPrice').textContent = '0 ⭐️';
+        }
+
+        // Показать модальное окно
+        function showModal(type, gift = null) {
+            const modal = document.getElementById('resultModal');
+            const icon = document.getElementById('modalIcon');
+            const title = document.getElementById('modalTitle');
+            const text = document.getElementById('modalText');
+            const giftDiv = document.getElementById('modalGift');
+            
+            if (type === 'success') {
+                icon.textContent = '✨';
+                title.textContent = 'УСПЕХ!';
+                text.textContent = 'Вы получили целевой подарок';
+                giftDiv.style.display = 'block';
+                document.getElementById('modalGiftImage').src = gift.image;
+                document.getElementById('modalGiftName').textContent = gift.name;
+                document.getElementById('modalGiftPrice').textContent = `⭐️ ${gift.price}`;
+            } else {
+                icon.textContent = '💥';
+                title.textContent = 'НЕУДАЧА';
+                text.textContent = 'Все подарки сгорели';
+                giftDiv.style.display = 'none';
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.remove('active');
+        }
+
+        // Обновление истории
+        function updateHistory() {
+            const historyDiv = document.getElementById('history');
+            historyDiv.innerHTML = '';
+            
+            upgradeHistory.forEach(result => {
+                const item = document.createElement('div');
+                item.className = `history-item ${result}`;
+                item.innerHTML = result === 'success' ? '✨' : '💥';
+                historyDiv.appendChild(item);
+            });
+        }
+
+        // Звуки
+        function playSound(type) {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioCtx.currentTime;
+            
+            switch(type) {
+                case 'upgrade':
+                    for (let i = 0; i < 5; i++) {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.frequency.value = 300 + i * 100;
+                        gain.gain.setValueAtTime(0.1, now + i * 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.1);
+                        osc.start(now + i * 0.1);
+                        osc.stop(now + i * 0.1 + 0.1);
+                    }
+                    break;
+                    
+                case 'win':
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, index) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.1, now + index * 0.15);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.15 + 0.1);
+                        osc.start(now + index * 0.15);
+                        osc.stop(now + index * 0.15 + 0.1);
+                    });
+                    break;
+                    
+                case 'lose':
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.exponentialRampToValueAtTime(50, now + 0.5);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                    break;
+            }
+        }
+
+        // Возврат на главную
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        // Инициализация
+        updateBalance();
+        renderInventory();
+        renderTargetGifts();
+        updateSelectedSlots();
+        updateHistory();
+    </script>
+</body>
+</html>

@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mines - Казино игра</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #1a1a1a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 10px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 400px;
+            background: #222;
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+            border: 1px solid #333;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            color: #888;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 10px;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: #fff;
+        }
+
+        .balance {
+            background: #333;
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 18px;
+            border: 1px solid #444;
+        }
+
+        .balance span:first-child {
+            color: #ffd700;
+            font-size: 22px;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #b45f06, #e67e22);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .settings-panel {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #444;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .setting-label {
+            color: #aaa;
+            font-size: 16px;
+        }
+
+        .setting-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffd700;
+        }
+
+        .setting-control {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .control-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .control-btn:active {
+            background: #444;
+            transform: scale(0.95);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .bet-input {
+            background: #333;
+            border: 1px solid #555;
+            color: #ffd700;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 120px;
+            text-align: center;
+        }
+
+        .bet-input:focus {
+            outline: none;
+            border-color: #ffd700;
+        }
+
+        .mines-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 25px 0;
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 25px;
+            border: 1px solid #444;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: #333;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid #444;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .cell:active:not(.revealed):not(.game-over) {
+            transform: scale(0.95);
+            background: #3a3a3a;
+        }
+
+        .cell.revealed {
+            background: #1a1a1a;
+            border-color: #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .cell.mine {
+            background: #8b0000;
+            border-color: #ff4444;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .cell.gem {
+            background: #006400;
+            border-color: #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .cell.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background: #2a2a2a;
+            padding: 15px 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+            border: 1px solid #444;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffd700;
+        }
+
+        .info-value.small {
+            font-size: 18px;
+        }
+
+        .action-btn {
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            font-weight: 700;
+            padding: 18px;
+            border-radius: 40px;
+            font-size: 18px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            letter-spacing: 1px;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #b45f06, #e67e22);
+            border: none;
+            color: #fff;
+        }
+
+        .action-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .cashout-btn {
+            background: linear-gradient(135deg, #006400, #228B22);
+            border: none;
+            color: #fff;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+            background: #2a2a2a;
+            padding: 30px;
+            border-radius: 30px;
+            border: 1px solid #555;
+            width: 90%;
+            max-width: 320px;
+        }
+
+        .modal-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .modal-text {
+            color: #aaa;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .modal-win {
+            color: #ffd700;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 25px;
+        }
+
+        .modal-btn {
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            font-weight: 600;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .modal-btn:active {
+            background: #444;
+        }
+
+        .history {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .history-item {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+        }
+
+        .history-item.win {
+            border-color: #ffd700;
+            color: #ffd700;
+        }
+
+        .history-item.lose {
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="back-btn" onclick="goBack()">← Назад</div>
+            <div class="balance">
+                <span>⭐️</span>
+                <span id="balance">5000</span>
+            </div>
+        </div>
+
+        <div class="title">💣 MINES</div>
+        <div class="subtitle">Открывай ячейки, собирай звезды, избегай мин</div>
+
+        <div class="settings-panel">
+            <div class="setting-item">
+                <span class="setting-label">Количество мин</span>
+                <div class="setting-control">
+                    <button class="control-btn" id="decreaseMines" onclick="changeMines(-1)">−</button>
+                    <span class="setting-value" id="minesCount">3</span>
+                    <button class="control-btn" id="increaseMines" onclick="changeMines(1)">+</button>
+                </div>
+            </div>
+            <div class="setting-item">
+                <span class="setting-label">Ставка</span>
+                <input type="number" class="bet-input" id="betAmount" value="100" min="10" step="10">
+            </div>
+        </div>
+
+        <div class="mines-grid" id="minesGrid"></div>
+
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">Множитель</div>
+                <div class="info-value" id="multiplier">1.00x</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Потенц. выигрыш</div>
+                <div class="info-value" id="potentialWin">100</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Открыто</div>
+                <div class="info-value small" id="revealedCount">0</div>
+            </div>
+        </div>
+
+        <button class="action-btn primary" id="startGame" onclick="startGame()">Начать игру</button>
+        <button class="action-btn cashout-btn" id="cashout" onclick="cashout()" disabled>Забрать выигрыш</button>
+
+        <div class="history" id="history"></div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modalIcon">💣</div>
+            <div class="modal-title" id="modalTitle">БУМ!</div>
+            <div class="modal-text" id="modalText">Вы наткнулись на мину</div>
+            <div class="modal-win" id="modalWin"></div>
+            <button class="modal-btn" onclick="closeModal()">ОК</button>
+        </div>
+    </div>
+
+    <script>
+        let balance = 5000;
+        let minesCount = 3;
+        let betAmount = 100;
+        let gameActive = false;
+        let cells = [];
+        let minePositions = [];
+        let revealedCells = 0;
+        let gameHistory = [];
+        let currentMultiplier = 1.0;
+
+        const GRID_SIZE = 5;
+        
+        // Множители для разного количества мин
+        const MULTIPLIERS = {
+            1: [1.10, 1.21, 1.33, 1.46, 1.61, 1.77, 1.95, 2.14, 2.36, 2.59, 2.85, 3.14, 3.45, 3.80, 4.18, 4.60, 5.06, 5.56, 6.12, 6.73, 7.41, 8.15, 8.96, 9.86, 10.85],
+            2: [1.20, 1.44, 1.73, 2.07, 2.49, 2.99, 3.58, 4.30, 5.16, 6.19, 7.43, 8.92, 10.70, 12.84, 15.41, 18.49, 22.19, 26.63, 31.96, 38.35, 46.02, 55.22, 66.27, 79.52, 95.42],
+            3: [1.30, 1.69, 2.20, 2.86, 3.71, 4.83, 6.28, 8.16, 10.61, 13.79, 17.93, 23.31, 30.30, 39.39, 51.21, 66.57, 86.54, 112.51, 146.26, 190.14, 247.18, 321.34, 417.74, 543.06, 705.98],
+            4: [1.40, 1.96, 2.74, 3.84, 5.38, 7.53, 10.54, 14.76, 20.66, 28.93, 40.50, 56.70, 79.38, 111.13, 155.58, 217.81, 304.93, 426.91, 597.67, 836.74, 1171.44, 1640.01, 2296.02, 3214.43, 4500.20],
+            5: [1.50, 2.25, 3.38, 5.06, 7.59, 11.39, 17.08, 25.62, 38.43, 57.65, 86.47, 129.71, 194.56, 291.84, 437.76, 656.64, 984.96, 1477.44, 2216.16, 3324.24, 4986.36, 7479.54, 11219.31, 16828.97, 25243.45]
+        };
+
+        function updateBalance() {
+            document.getElementById('balance').textContent = balance;
+        }
+
+        function changeMines(delta) {
+            const newValue = minesCount + delta;
+            if (newValue >= 1 && newValue <= 5) {
+                minesCount = newValue;
+                document.getElementById('minesCount').textContent = minesCount;
+                updateMultiplier(0);
+            }
+        }
+
+        function updateMultiplier(revealed) {
+            if (revealed === 0) {
+                currentMultiplier = 1.0;
+            } else {
+                // Берем множитель из таблицы в зависимости от количества мин и открытых ячеек
+                const multiplierTable = MULTIPLIERS[minesCount] || MULTIPLIERS[3];
+                currentMultiplier = multiplierTable[revealed - 1] || 1.0;
+            }
+            
+            document.getElementById('multiplier').textContent = currentMultiplier.toFixed(2) + 'x';
+            
+            const potentialWin = Math.floor(betAmount * currentMultiplier);
+            document.getElementById('potentialWin').textContent = potentialWin + ' ⭐️';
+        }
+
+        function createGrid() {
+            const grid = document.getElementById('minesGrid');
+            grid.innerHTML = '';
+            cells = [];
+            
+            for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.index = i;
+                cell.onclick = () => revealCell(i);
+                cell.innerHTML = '💣';
+                
+                grid.appendChild(cell);
+                cells.push(cell);
+            }
+        }
+
+        function startGame() {
+            betAmount = parseInt(document.getElementById('betAmount').value);
+            
+            if (betAmount < 10) {
+                alert('Минимальная ставка 10 ⭐️');
+                return;
+            }
+            
+            if (betAmount > balance) {
+                alert('Недостаточно звезд!');
+                return;
+            }
+            
+            balance -= betAmount;
+            updateBalance();
+            
+            minePositions = [];
+            while (minePositions.length < minesCount) {
+                const pos = Math.floor(Math.random() * (GRID_SIZE * GRID_SIZE));
+                if (!minePositions.includes(pos)) {
+                    minePositions.push(pos);
+                }
+            }
+            
+            cells.forEach((cell, index) => {
+                cell.className = 'cell';
+                cell.classList.remove('revealed', 'mine', 'gem', 'disabled');
+                cell.innerHTML = '💣';
+            });
+            
+            gameActive = true;
+            revealedCells = 0;
+            document.getElementById('revealedCount').textContent = revealedCells;
+            document.getElementById('startGame').disabled = true;
+            document.getElementById('cashout').disabled = false;
+            document.getElementById('decreaseMines').disabled = true;
+            document.getElementById('increaseMines').disabled = true;
+            
+            playSound('start');
+            updateMultiplier(0);
+        }
+
+        function revealCell(index) {
+            if (!gameActive) return;
+            
+            const cell = cells[index];
+            if (cell.classList.contains('revealed')) return;
+            
+            if (minePositions.includes(index)) {
+                cell.classList.add('revealed', 'mine');
+                cell.innerHTML = '💣';
+                gameActive = false;
+                
+                minePositions.forEach(pos => {
+                    cells[pos].classList.add('revealed', 'mine');
+                    cells[pos].innerHTML = '💣';
+                });
+                
+                document.getElementById('startGame').disabled = false;
+                document.getElementById('cashout').disabled = true;
+                document.getElementById('decreaseMines').disabled = false;
+                document.getElementById('increaseMines').disabled = false;
+                
+                gameHistory.unshift('lose');
+                if (gameHistory.length > 5) gameHistory.pop();
+                updateHistory();
+                
+                playSound('lose');
+                showModal('lose');
+            } else {
+                cell.classList.add('revealed', 'gem');
+                cell.innerHTML = '✅';
+                
+                revealedCells++;
+                document.getElementById('revealedCount').textContent = revealedCells;
+                
+                playSound('reveal');
+                updateMultiplier(revealedCells);
+                
+                if (revealedCells === GRID_SIZE * GRID_SIZE - minesCount) {
+                    gameActive = false;
+                    
+                    const win = Math.floor(betAmount * currentMultiplier);
+                    balance += win;
+                    updateBalance();
+                    
+                    document.getElementById('startGame').disabled = false;
+                    document.getElementById('cashout').disabled = true;
+                    document.getElementById('decreaseMines').disabled = false;
+                    document.getElementById('increaseMines').disabled = false;
+                    
+                    gameHistory.unshift('win');
+                    if (gameHistory.length > 5) gameHistory.pop();
+                    updateHistory();
+                    
+                    playSound('win');
+                    showModal('win', win);
+                }
+            }
+        }
+
+        function cashout() {
+            if (!gameActive || revealedCells === 0) return;
+            
+            gameActive = false;
+            
+            const win = Math.floor(betAmount * currentMultiplier);
+            balance += win;
+            updateBalance();
+            
+            cells.forEach((cell, index) => {
+                if (minePositions.includes(index)) {
+                    cell.classList.add('revealed', 'mine');
+                    cell.innerHTML = '💣';
+                } else {
+                    cell.classList.add('revealed', 'gem');
+                    cell.innerHTML = '✅';
+                }
+            });
+            
+            document.getElementById('startGame').disabled = false;
+            document.getElementById('cashout').disabled = true;
+            document.getElementById('decreaseMines').disabled = false;
+            document.getElementById('increaseMines').disabled = false;
+            
+            gameHistory.unshift('win');
+            if (gameHistory.length > 5) gameHistory.pop();
+            updateHistory();
+            
+            playSound('win');
+            showModal('cashout', win);
+        }
+
+        function showModal(type, winAmount = 0) {
+            const modal = document.getElementById('resultModal');
+            const icon = document.getElementById('modalIcon');
+            const title = document.getElementById('modalTitle');
+            const text = document.getElementById('modalText');
+            const win = document.getElementById('modalWin');
+            
+            if (type === 'lose') {
+                icon.textContent = '💣';
+                title.textContent = 'БУМ!';
+                text.textContent = 'Вы наткнулись на мину';
+                win.textContent = '';
+            } else {
+                icon.textContent = '🎉';
+                title.textContent = 'ПОБЕДА!';
+                text.textContent = 'Вы выиграли';
+                win.textContent = `⭐️ ${winAmount}`;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.remove('active');
+        }
+
+        function updateHistory() {
+            const historyDiv = document.getElementById('history');
+            historyDiv.innerHTML = '';
+            
+            gameHistory.forEach(result => {
+                const item = document.createElement('div');
+                item.className = `history-item ${result}`;
+                item.innerHTML = result === 'win' ? '⭐️' : '💣';
+                historyDiv.appendChild(item);
+            });
+        }
+
+        function playSound(type) {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioCtx.currentTime;
+            
+            switch(type) {
+                case 'start':
+                    const osc1 = audioCtx.createOscillator();
+                    const gain1 = audioCtx.createGain();
+                    osc1.connect(gain1);
+                    gain1.connect(audioCtx.destination);
+                    osc1.frequency.value = 400;
+                    gain1.gain.setValueAtTime(0.1, now);
+                    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc1.start(now);
+                    osc1.stop(now + 0.2);
+                    break;
+                    
+                case 'reveal':
+                    const osc2 = audioCtx.createOscillator();
+                    const gain2 = audioCtx.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(audioCtx.destination);
+                    osc2.frequency.value = 600;
+                    gain2.gain.setValueAtTime(0.05, now);
+                    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc2.start(now);
+                    osc2.stop(now + 0.1);
+                    break;
+                    
+                case 'win':
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, index) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.1, now + index * 0.15);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.15 + 0.1);
+                        osc.start(now + index * 0.15);
+                        osc.stop(now + index * 0.15 + 0.1);
+                    });
+                    break;
+                    
+                case 'lose':
+                    const osc3 = audioCtx.createOscillator();
+                    const gain3 = audioCtx.createGain();
+                    osc3.connect(gain3);
+                    gain3.connect(audioCtx.destination);
+                    osc3.frequency.setValueAtTime(200, now);
+                    osc3.frequency.exponentialRampToValueAtTime(100, now + 0.3);
+                    gain3.gain.setValueAtTime(0.1, now);
+                    gain3.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc3.start(now);
+                    osc3.stop(now + 0.3);
+                    break;
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        createGrid();
+        updateBalance();
+        updateHistory();
+
+        document.getElementById('betAmount').addEventListener('change', function(e) {
+            let value = parseInt(e.target.value);
+            if (isNaN(value) || value < 10) value = 10;
+            if (value > 10000) value = 10000;
+            e.target.value = value;
+        });
+    </script>
+</body>
+</html>

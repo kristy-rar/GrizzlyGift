@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Crash - Ракета</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #1a1a1a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 10px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 400px;
+            background: #222;
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+            border: 1px solid #333;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            color: #888;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 10px;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: #fff;
+        }
+
+        .balance {
+            background: #333;
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 18px;
+            border: 1px solid #444;
+        }
+
+        .balance span:first-child {
+            color: #ffd700;
+            font-size: 22px;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .graph-container {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: #1a1a1a;
+        }
+
+        .rocket {
+            position: absolute;
+            font-size: 30px;
+            z-index: 10;
+            filter: drop-shadow(0 0 10px #ffd700);
+            transition: all 0.1s ease-out;
+            will-change: transform, left, bottom;
+            pointer-events: none;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .multiplier-display {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 42px;
+            font-weight: 800;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            z-index: 10;
+        }
+
+        .crash-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #ff4444, #ff8888);
+            box-shadow: 0 0 20px #ff0000;
+            left: 0;
+            display: none;
+            z-index: 5;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background: #2a2a2a;
+            padding: 15px 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+            border: 1px solid #444;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffd700;
+        }
+
+        .settings-panel {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #444;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .setting-label {
+            color: #aaa;
+            font-size: 16px;
+        }
+
+        .bet-input {
+            background: #333;
+            border: 1px solid #555;
+            color: #ffd700;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 120px;
+            text-align: center;
+        }
+
+        .bet-input:focus {
+            outline: none;
+            border-color: #ffd700;
+        }
+
+        .auto-cashout-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .auto-cashout-input {
+            width: 80px;
+            background: #333;
+            border: 1px solid #555;
+            color: #ffd700;
+            padding: 8px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .auto-cashout-input:disabled {
+            opacity: 0.3;
+            background: #222;
+            color: #666;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .3s;
+            border-radius: 24px;
+            border: 1px solid #555;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 2px;
+            background-color: #888;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+            background-color: #fff;
+        }
+
+        .action-btn {
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            font-weight: 700;
+            padding: 18px;
+            border-radius: 40px;
+            font-size: 18px;
+            margin: 5px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            letter-spacing: 1px;
+        }
+
+        .action-btn.bet {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            border: none;
+        }
+
+        .action-btn.cashout {
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            border: none;
+            color: #000;
+        }
+
+        .action-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .history {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .history-item {
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            font-weight: 600;
+            color: #ffd700;
+        }
+
+        .history-item.win {
+            color: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .history-item.crash {
+            color: #ff4444;
+            border-color: #ff4444;
+            text-decoration: line-through;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+            background: #2a2a2a;
+            padding: 30px;
+            border-radius: 30px;
+            border: 1px solid #555;
+            width: 90%;
+            max-width: 320px;
+        }
+
+        .modal-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .modal-text {
+            color: #aaa;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .modal-win {
+            color: #ffd700;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 25px;
+        }
+
+        .modal-btn {
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            font-weight: 600;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .modal-btn:active {
+            background: #444;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0% { transform: translate(0, 0) rotate(45deg); }
+            25% { transform: translate(-2px, 2px) rotate(45deg); }
+            75% { transform: translate(2px, -2px) rotate(45deg); }
+            100% { transform: translate(0, 0) rotate(45deg); }
+        }
+
+        .rocket.crashing {
+            animation: shake 0.2s infinite;
+            color: #ff4444 !important;
+            filter: drop-shadow(0 0 20px #ff0000) !important;
+        }
+
+        .trail {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #ffd700;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.5;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="back-btn" onclick="goBack()">← Назад</div>
+            <div class="balance">
+                <span>⭐️</span>
+                <span id="balance">5000</span>
+            </div>
+        </div>
+
+        <div class="title">🚀 CRASH</div>
+        <div class="subtitle">Забери деньги до взрыва</div>
+
+        <div class="graph-container" id="graphContainer">
+            <canvas id="crashCanvas" width="360" height="210"></canvas>
+            <div class="rocket" id="rocket">🚀</div>
+            <div class="multiplier-display" id="multiplier">1.00x</div>
+            <div class="crash-line" id="crashLine"></div>
+        </div>
+
+        <div class="game-info">
+            <div class="info-item">
+                <div class="info-label">Текущий множитель</div>
+                <div class="info-value" id="currentMultiplier">1.00x</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Потенц. выигрыш</div>
+                <div class="info-value" id="potentialWin">0</div>
+            </div>
+        </div>
+
+        <div class="settings-panel">
+            <div class="setting-item">
+                <span class="setting-label">Ставка</span>
+                <input type="number" class="bet-input" id="betAmount" value="100" min="10" step="10">
+            </div>
+            <div class="setting-item">
+                <span class="setting-label">Авто-кэшаут</span>
+                <div class="auto-cashout-container">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoCashoutToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <input type="number" id="autoCashout" class="auto-cashout-input" value="2.0" min="1.1" max="20" step="0.1">
+                    <span style="color: #ffd700;">x</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="action-btn bet" id="betBtn" onclick="placeBet()">Сделать ставку</button>
+            <button class="action-btn cashout" id="cashoutBtn" onclick="cashout()" disabled>Забрать (x1.00)</button>
+        </div>
+
+        <div class="history" id="crashHistory"></div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modalIcon">💥</div>
+            <div class="modal-title" id="modalTitle">КРАШ!</div>
+            <div class="modal-text" id="modalText">Ракета взорвалась</div>
+            <div class="modal-win" id="modalWin"></div>
+            <button class="modal-btn" onclick="closeModal()">ОК</button>
+        </div>
+    </div>
+
+    <script>
+        // Состояние игры
+        let balance = 5000;
+        let betAmount = 100;
+        let autoCashout = 2.0;
+        let autoCashoutEnabled = true;
+        let gameActive = false;
+        let hasBet = false;
+        let currentMultiplier = 1.0;
+        let crashPoint = 1.0;
+        let animationFrame;
+        let startTime;
+        let crashHistory = [];
+        let canvas, ctx;
+        let trailParticles = [];
+
+        // Инициализация canvas
+        function initCanvas() {
+            canvas = document.getElementById('crashCanvas');
+            ctx = canvas.getContext('2d');
+            drawGraph();
+        }
+
+        // Рисование графика
+        function drawGraph() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Сетка
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+            
+            for (let i = 0; i <= 5; i++) {
+                let x = (canvas.width / 5) * i;
+                ctx.beginPath();
+                ctx.strokeStyle = '#333';
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            for (let i = 0; i <= 3; i++) {
+                let y = (canvas.height / 3) * i;
+                ctx.beginPath();
+                ctx.strokeStyle = '#333';
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            if (gameActive && currentMultiplier > 1.0) {
+                ctx.beginPath();
+                ctx.strokeStyle = '#4CAF50';
+                ctx.lineWidth = 3;
+                ctx.moveTo(0, canvas.height);
+                
+                let points = 50;
+                for (let i = 1; i <= points; i++) {
+                    let progress = i / points;
+                    let x = canvas.width * progress;
+                    let y = canvas.height - (canvas.height * Math.min(progress * (currentMultiplier / 15), 0.9));
+                    ctx.lineTo(x, y);
+                }
+                
+                ctx.stroke();
+
+                // Рисуем ракету в пределах экрана
+                let maxX = canvas.width - 50;
+                let maxY = canvas.height - 50;
+                
+                // Прогресс полета от 0 до 1
+                let progress = Math.min(currentMultiplier / 8, 1);
+                
+                // Стартовая позиция (левый нижний угол)
+                let startX = 20;
+                let startY = 20;
+                
+                // Конечная позиция (правый верхний угол)
+                let endX = maxX;
+                let endY = maxY;
+                
+                // Интерполяция позиции
+                let rocketX = startX + (endX - startX) * progress;
+                let rocketY = startY + (endY - startY) * progress;
+                
+                let rocket = document.getElementById('rocket');
+                rocket.style.left = rocketX + 'px';
+                rocket.style.bottom = rocketY + 'px';
+                
+                // Поворачиваем ракету по направлению полета
+                let angle = Math.atan2(rocketY - startY, rocketX - startX) * 180 / Math.PI;
+                rocket.style.transform = `rotate(${angle}deg)`;
+                
+                // Добавляем след
+                if (Math.random() > 0.7) {
+                    let trail = document.createElement('div');
+                    trail.className = 'trail';
+                    trail.style.left = (rocketX - 10) + 'px';
+                    trail.style.bottom = (rocketY - 10) + 'px';
+                    document.querySelector('.graph-container').appendChild(trail);
+                    
+                    setTimeout(() => {
+                        trail.remove();
+                    }, 500);
+                }
+                
+                // Мерцание
+                if (Math.random() > 0.8) {
+                    rocket.style.filter = 'drop-shadow(0 0 20px #ffd700) drop-shadow(0 0 40px #ffaa00)';
+                } else {
+                    rocket.style.filter = 'drop-shadow(0 0 10px #ffd700)';
+                }
+            }
+        }
+
+        // Генерация точки краша
+        function generateCrashPoint() {
+            let r = Math.random();
+            if (r < 0.2) return 2.0 + Math.random() * 1.5;
+            if (r < 0.45) return 3.5 + Math.random() * 2.5;
+            if (r < 0.7) return 6.0 + Math.random() * 4.0;
+            if (r < 0.9) return 10.0 + Math.random() * 8.0;
+            return 18.0 + Math.random() * 15.0;
+        }
+
+        function updateBalance() {
+            document.getElementById('balance').textContent = balance;
+        }
+
+        document.getElementById('autoCashoutToggle').addEventListener('change', function(e) {
+            autoCashoutEnabled = e.target.checked;
+            document.getElementById('autoCashout').disabled = !autoCashoutEnabled;
+        });
+
+        function placeBet() {
+            if (gameActive || hasBet) return;
+            
+            betAmount = parseInt(document.getElementById('betAmount').value);
+            
+            if (betAmount < 10) {
+                alert('Минимальная ставка 10 ⭐️');
+                return;
+            }
+            
+            if (betAmount > balance) {
+                alert('Недостаточно звезд!');
+                return;
+            }
+            
+            if (autoCashoutEnabled) {
+                autoCashout = parseFloat(document.getElementById('autoCashout').value);
+                if (autoCashout < 1.01) autoCashout = 1.01;
+            }
+            
+            balance -= betAmount;
+            updateBalance();
+            
+            crashPoint = generateCrashPoint();
+            
+            gameActive = true;
+            hasBet = true;
+            currentMultiplier = 1.0;
+            startTime = Date.now();
+            
+            document.getElementById('betBtn').disabled = true;
+            document.getElementById('cashoutBtn').disabled = false;
+            document.getElementById('betAmount').disabled = true;
+            document.getElementById('autoCashoutToggle').disabled = true;
+            document.getElementById('autoCashout').disabled = true;
+            
+            document.getElementById('crashLine').style.display = 'none';
+            document.getElementById('rocket').classList.remove('crashing');
+            document.getElementById('rocket').style.color = '#fff';
+            
+            playSound('start');
+            updateGame();
+        }
+
+        function updateGame() {
+            if (!gameActive) return;
+            
+            let elapsed = (Date.now() - startTime) / 1000;
+            currentMultiplier = 1.0 + (elapsed * 0.15);
+            
+            if (currentMultiplier >= crashPoint) {
+                crash();
+                return;
+            }
+            
+            if (autoCashoutEnabled && currentMultiplier >= autoCashout && hasBet) {
+                cashout();
+                return;
+            }
+            
+            document.getElementById('multiplier').textContent = currentMultiplier.toFixed(2) + 'x';
+            document.getElementById('currentMultiplier').textContent = currentMultiplier.toFixed(2) + 'x';
+            document.getElementById('cashoutBtn').innerHTML = `Забрать (x${currentMultiplier.toFixed(2)})`;
+            
+            let potentialWin = Math.floor(betAmount * currentMultiplier);
+            document.getElementById('potentialWin').textContent = potentialWin + ' ⭐️';
+            
+            drawGraph();
+            
+            animationFrame = requestAnimationFrame(updateGame);
+        }
+
+        function crash() {
+            gameActive = false;
+            hasBet = false;
+            
+            cancelAnimationFrame(animationFrame);
+            
+            let crashLine = document.getElementById('crashLine');
+            crashLine.style.display = 'block';
+            
+            let rocket = document.getElementById('rocket');
+            rocket.classList.add('crashing');
+            rocket.style.color = '#ff4444';
+            
+            crashHistory.unshift(crashPoint.toFixed(2) + 'x');
+            if (crashHistory.length > 10) crashHistory.pop();
+            updateHistory();
+            
+            playSound('crash');
+            showModal('crash', crashPoint);
+            
+            document.getElementById('betBtn').disabled = false;
+            document.getElementById('cashoutBtn').disabled = true;
+            document.getElementById('betAmount').disabled = false;
+            document.getElementById('autoCashoutToggle').disabled = false;
+            document.getElementById('autoCashout').disabled = !autoCashoutEnabled;
+            
+            setTimeout(() => {
+                rocket.classList.remove('crashing');
+                rocket.style.color = '#fff';
+                rocket.style.transform = 'rotate(45deg)';
+                rocket.style.filter = 'drop-shadow(0 0 10px #ffd700)';
+                document.getElementById('crashLine').style.display = 'none';
+                document.getElementById('rocket').style.left = '20px';
+                document.getElementById('rocket').style.bottom = '20px';
+                document.getElementById('multiplier').textContent = '1.00x';
+                document.getElementById('currentMultiplier').textContent = '1.00x';
+                document.getElementById('potentialWin').textContent = '0';
+                
+                // Очищаем следы
+                document.querySelectorAll('.trail').forEach(t => t.remove());
+                
+                drawGraph();
+            }, 2000);
+        }
+
+        function cashout() {
+            if (!gameActive || !hasBet) return;
+            
+            gameActive = false;
+            hasBet = false;
+            
+            cancelAnimationFrame(animationFrame);
+            
+            let winAmount = Math.floor(betAmount * currentMultiplier);
+            balance += winAmount;
+            updateBalance();
+            
+            crashHistory.unshift('✅ ' + currentMultiplier.toFixed(2) + 'x');
+            if (crashHistory.length > 10) crashHistory.pop();
+            updateHistory();
+            
+            playSound('win');
+            showModal('win', winAmount, currentMultiplier);
+            
+            document.getElementById('betBtn').disabled = false;
+            document.getElementById('cashoutBtn').disabled = true;
+            document.getElementById('betAmount').disabled = false;
+            document.getElementById('autoCashoutToggle').disabled = false;
+            document.getElementById('autoCashout').disabled = !autoCashoutEnabled;
+            
+            setTimeout(() => {
+                document.getElementById('rocket').style.left = '20px';
+                document.getElementById('rocket').style.bottom = '20px';
+                document.getElementById('rocket').style.transform = 'rotate(45deg)';
+                document.getElementById('multiplier').textContent = '1.00x';
+                document.getElementById('currentMultiplier').textContent = '1.00x';
+                document.getElementById('potentialWin').textContent = '0';
+                
+                // Очищаем следы
+                document.querySelectorAll('.trail').forEach(t => t.remove());
+                
+                drawGraph();
+            }, 500);
+        }
+
+        function updateHistory() {
+            let historyDiv = document.getElementById('crashHistory');
+            historyDiv.innerHTML = '';
+            
+            crashHistory.forEach(item => {
+                let historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                if (item.includes('✅')) {
+                    historyItem.classList.add('win');
+                    historyItem.innerHTML = item;
+                } else {
+                    historyItem.classList.add('crash');
+                    historyItem.innerHTML = '💥 ' + item;
+                }
+                historyDiv.appendChild(historyItem);
+            });
+        }
+
+        function showModal(type, value, multiplier = 1) {
+            const modal = document.getElementById('resultModal');
+            const icon = document.getElementById('modalIcon');
+            const title = document.getElementById('modalTitle');
+            const text = document.getElementById('modalText');
+            const win = document.getElementById('modalWin');
+            
+            if (type === 'crash') {
+                icon.textContent = '💥';
+                title.textContent = 'КРАШ!';
+                text.textContent = `Ракета взорвалась на x${value.toFixed(2)}`;
+                win.textContent = '';
+            } else {
+                icon.textContent = '💰';
+                title.textContent = 'ВЫИГРЫШ!';
+                text.textContent = `Вы забрали x${multiplier.toFixed(2)}`;
+                win.textContent = `⭐️ ${value}`;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.remove('active');
+        }
+
+        function playSound(type) {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioCtx.currentTime;
+            
+            switch(type) {
+                case 'start':
+                    const osc1 = audioCtx.createOscillator();
+                    const gain1 = audioCtx.createGain();
+                    osc1.connect(gain1);
+                    gain1.connect(audioCtx.destination);
+                    osc1.frequency.value = 400;
+                    gain1.gain.setValueAtTime(0.1, now);
+                    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc1.start(now);
+                    osc1.stop(now + 0.2);
+                    break;
+                    
+                case 'win':
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, index) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.1, now + index * 0.15);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.15 + 0.1);
+                        osc.start(now + index * 0.15);
+                        osc.stop(now + index * 0.15 + 0.1);
+                    });
+                    break;
+                    
+                case 'crash':
+                    const osc2 = audioCtx.createOscillator();
+                    const gain2 = audioCtx.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(audioCtx.destination);
+                    osc2.frequency.setValueAtTime(200, now);
+                    osc2.frequency.exponentialRampToValueAtTime(50, now + 0.5);
+                    gain2.gain.setValueAtTime(0.2, now);
+                    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                    osc2.start(now);
+                    osc2.stop(now + 0.5);
+                    
+                    const noise = audioCtx.createOscillator();
+                    const noiseGain = audioCtx.createGain();
+                    noise.type = 'sawtooth';
+                    noise.connect(noiseGain);
+                    noiseGain.connect(audioCtx.destination);
+                    noise.frequency.setValueAtTime(100, now);
+                    noise.frequency.exponentialRampToValueAtTime(20, now + 0.3);
+                    noiseGain.gain.setValueAtTime(0.1, now);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    noise.start(now);
+                    noise.stop(now + 0.3);
+                    break;
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        initCanvas();
+        updateBalance();
+        updateHistory();
+
+        document.getElementById('betAmount').addEventListener('change', function(e) {
+            let value = parseInt(e.target.value);
+            if (isNaN(value) || value < 10) value = 10;
+            if (value > 10000) value = 10000;
+            e.target.value = value;
+        });
+
+        document.getElementById('autoCashout').addEventListener('change', function(e) {
+            let value = parseFloat(e.target.value);
+            if (isNaN(value) || value < 1.01) value = 1.01;
+            if (value > 20) value = 20;
+            e.target.value = value.toFixed(2);
+        });
+    </script>
+</body>
+</html>
